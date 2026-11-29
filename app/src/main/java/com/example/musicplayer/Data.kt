@@ -51,19 +51,32 @@ fun fmtHours(ms: Long): String {
     return if (h > 0) tr("$h h $mm min", "$h h $mm min", "$h ч $mm мин")
     else tr("$mm min", "$mm min", "$mm мин")
 }
-
 object Library {
     fun scan(ctx: Context): List<Song> {
         val out = ArrayList<Song>()
-        
+
         val proj = arrayOf(
-            MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM,
+            MediaStore.Audio.Media.ALBUM_ID,
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.TRACK
         )
         val sel = "${MediaStore.Audio.Media.DURATION} >= 1000"
-        
-        
+
+        var errMsg: String? = null
+
         try {
-            ctx.contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, proj, sel, null, null)?.use { c ->
+            ctx.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                proj,
+                sel,
+                null,
+                null
+            )?.use { c ->
                 while (c.moveToNext()) {
                     val artist = c.getString(2)
                     out.add(
@@ -80,9 +93,29 @@ object Library {
                     )
                 }
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            errMsg = "${e::class.simpleName}: ${e.message}"
         }
+
+        if (out.isEmpty()) {
+            out.add(
+                Song(
+                    id = -1L,
+                    title = errMsg ?: "0 tracks from MediaStore",
+                    artist = "Debug",
+                    album = "Debug",
+                    albumId = 0L,
+                    duration = 60000L,
+                    added = 0L,
+                    track = 0
+                )
+            )
+        }
+
         return out
+    }
+}
+
     }
 }
 
