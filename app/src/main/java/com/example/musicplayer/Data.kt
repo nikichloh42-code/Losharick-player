@@ -116,7 +116,7 @@ object Library {
     }
 }
 
-    }
+    
 }
 
 fun decodeSampled(bytes: ByteArray, max: Int): Bitmap? {
